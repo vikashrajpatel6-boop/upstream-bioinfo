@@ -1,1 +1,241 @@
-# upstream-bioinfo
+# FASTA Sequence Analyzer
+
+A beginner-friendly Bioinformatics project written in **Python 3** that reads a DNA
+FASTA file, analyzes every sequence in it, prints a table in the terminal and
+saves the results to a CSV file.
+
+*Course project – Integrated M.Tech (Artificial Intelligence and Bioinformatics), VIT Bhopal.*
+
+---
+
+## 1. Project Introduction
+
+DNA sequences are stored as plain text, and the most common file format is **FASTA**.
+Counting bases by hand is slow and error-prone, so this project uses a Python script
+to **read the FASTA file, count the bases and calculate the GC content automatically**
+for every sequence in the file.
+
+## 2. Project Objectives
+
+1. Read and parse FASTA files with Python (no manual calculation).
+2. Support **multiple** DNA sequences in one file.
+3. Calculate the **length** of each sequence.
+4. Calculate the **GC content (%)**.
+5. Calculate the **nucleotide composition**: A, T, G, C and unknown bases (N).
+6. Report each sequence ID with its results.
+7. Show the results in a readable **terminal table**.
+8. Export the results to a **CSV file**.
+9. Accept **any valid FASTA file** given by the user.
+10. Handle errors properly (missing file, empty file, wrong format, etc.).
+
+## 3. What is the FASTA Format?
+
+FASTA is a simple text format for sequences:
+
+```
+>sequence_id optional description
+ATGCGTACGTTAGC
+CGTAGCTAGCTAGA
+>another_sequence
+GGCCTTAA
+```
+
+* A line starting with `>` is the **header**. The first word is the **sequence ID**.
+* The lines below it are the **sequence**, often split over many lines.
+* A file can contain **many records**, each starting with its own `>` line.
+
+## 4. Methodology
+
+1. **Read** the file line by line.
+2. **Parse**: a `>` line starts a new record; all lines below it are joined into one sequence
+   (blank lines are ignored, letters are converted to upper case).
+3. **Analyze** each sequence: length, count of A / T / G / C / N, GC content.
+4. **Display** the results as a text table.
+5. **Export** the same table to a CSV file.
+6. **Check errors** at every step and show a clear message instead of crashing.
+
+## 5. GC Content Formula
+
+```
+GC Content (%) = (G + C) / Total sequence length × 100
+```
+
+*Total sequence length* includes every character in the sequence (so `N` bases are included
+in the denominator). The result is rounded to 2 decimal places.
+
+## 6. Nucleotide Composition
+
+| Symbol | Meaning |
+|--------|---------|
+| A | Adenine |
+| T | Thymine |
+| G | Guanine |
+| C | Cytosine |
+| N | Unknown / any base |
+
+The program counts how many times each symbol appears. If a sequence contains other letters
+(for example IUPAC codes such as `R` or `Y`), they count towards the length and a warning is printed.
+
+## 7. Dataset Source
+
+| Item | Value |
+|------|-------|
+| Organism | *Homo sapiens* |
+| Sequence | Mitochondrial DNA (revised Cambridge Reference Sequence, **rCRS**) |
+| Accession | **NC_012920.1** (NCBI RefSeq / NCBI Nucleotide) |
+| Format | FASTA |
+| Size | 16,569 bp |
+
+### Honest note about how the file in this repository was obtained
+
+The environment in which this project was developed could not connect to the NCBI website.
+So `public_sequences.fasta` is **not a direct NCBI download**. It is the rCRS sequence taken from the
+file `hs37d5.MT.fa` inside the public PyPI package `mitywgs` (version 2.0.1), whose documentation states
+that this contig is NC_012920.1 (rCRS, 16,569 bp). It was checked as follows:
+
+* exactly 16,569 bases, one record;
+* it contains exactly one `N` (the placeholder at position 3107 that the rCRS keeps to preserve the historical numbering).
+
+The FASTA header was written to state this origin; it is not the original NCBI header. **For final
+submission you should replace it with the file downloaded straight from NCBI** (steps below). The program
+works unchanged on it; the only expected difference in the output is the Sequence ID, which will become `NC_012920.1`.
+
+### How to download the original file from NCBI
+
+**Option A – Browser**
+
+1. Open <https://www.ncbi.nlm.nih.gov/nuccore/NC_012920.1>
+2. Click **Send to → Complete Record → File → Format: FASTA → Create File**.
+3. Save it as `public_sequences.fasta` in the project folder (replace the old one).
+
+**Option B – Command line (NCBI E-utilities)**
+
+```
+curl -o public_sequences.fasta "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=nuccore&id=NC_012920.1&rettype=fasta&retmode=text"
+```
+
+(Windows PowerShell: `Invoke-WebRequest -OutFile public_sequences.fasta -Uri "<same URL>"`)
+
+### Extra file for testing multiple sequences
+
+`examples/demo_multi_sequence.fasta` contains 3 **synthetic** (made-up) short sequences that exist only to
+test multi-sequence input, lowercase letters, `N` bases and blank lines. **It is not biological data.**
+
+## 8. Project Structure
+
+```
+FASTA-Sequence-Analyzer/
+├── fasta_analyzer.py            # main program
+├── public_sequences.fasta       # public dataset (human mtDNA, rCRS / NC_012920.1)
+├── public_dataset_output.csv    # results generated by the program
+├── requirements.txt             # dependencies (none – standard library only)
+├── PROMPT.txt                   # project development prompt
+├── README.md                    # this file
+├── examples/
+│   └── demo_multi_sequence.fasta  # SYNTHETIC test data (3 sequences)
+└── tests/
+    └── test_fasta_analyzer.py   # automated tests
+```
+
+## 9. Installation
+
+1. Install **Python 3.8 or newer** from <https://www.python.org/downloads/> (check with `python --version`).
+2. Clone the repository and open it in Visual Studio Code:
+
+```
+git clone https://github.com/<your-username>/FASTA-Sequence-Analyzer.git
+cd FASTA-Sequence-Analyzer
+code .
+```
+
+3. No packages need to be installed (`requirements.txt` lists none). If you like, run
+   `pip install -r requirements.txt` – it simply does nothing.
+
+## 10. How to Run
+
+Open the terminal in VS Code (**Terminal → New Terminal**) and run:
+
+```
+python fasta_analyzer.py                                  # analyzes public_sequences.fasta
+python fasta_analyzer.py path/to/any_file.fasta           # analyze your own FASTA file
+python fasta_analyzer.py my_file.fasta -o my_results.csv  # choose the CSV file name
+python fasta_analyzer.py -h                               # help
+```
+
+On some systems use `python3` instead of `python`.
+
+Run the automated tests:
+
+```
+python -m unittest discover -s tests -v
+```
+
+## 11. Expected Output
+
+Actual output from running `python fasta_analyzer.py`:
+
+```
+FASTA Sequence Analyzer
+Input file : public_sequences.fasta
+Sequences  : 1
+
++-------------+--------+----------------+------+------+------+------+---+
+| Sequence ID | Length | GC Content (%) |    A |    T |    G |    C | N |
++-------------+--------+----------------+------+------+------+------+---+
+| MT          |  16569 |          44.36 | 5124 | 4094 | 2169 | 5181 | 1 |
++-------------+--------+----------------+------+------+------+------+---+
+
+Results saved to: public_dataset_output.csv
+```
+
+Content of `public_dataset_output.csv`:
+
+```
+Sequence ID,Length,GC Content (%),A,T,G,C,N
+MT,16569,44.36,5124,4094,2169,5181,1
+```
+
+Check: (2169 + 5181) / 16569 × 100 = 44.36 %.
+
+Output for the synthetic multi-sequence file (`python fasta_analyzer.py examples/demo_multi_sequence.fasta`):
+
+```
++-------------+--------+----------------+---+---+---+---+---+
+| Sequence ID | Length | GC Content (%) | A | T | G | C | N |
++-------------+--------+----------------+---+---+---+---+---+
+| demo_seq_1  |     12 |          50.00 | 3 | 3 | 3 | 3 | 0 |
+| demo_seq_2  |     20 |          40.00 | 4 | 4 | 4 | 4 | 4 |
+| demo_seq_3  |     10 |           0.00 | 5 | 5 | 0 | 0 | 0 |
++-------------+--------+----------------+---+---+---+---+---+
+```
+
+### Error handling examples
+
+```
+ERROR: File not found: 'nothere.fasta'
+ERROR: File is empty: 'empty.fasta'
+ERROR: Line 1: sequence data found before any '>' header. This does not look like a FASTA file.
+ERROR: 'file.bin' is not a plain-text file (it may be binary).
+WARNING: 'x' contains 3 character(s) other than A, T, G, C, N (...)
+```
+
+## 12. Publishing on GitHub
+
+```
+git init
+git add .
+git commit -m "FASTA Sequence Analyzer: initial version"
+git branch -M main
+git remote add origin https://github.com/<your-username>/FASTA-Sequence-Analyzer.git
+git push -u origin main
+```
+
+Create the **public** repository named `FASTA-Sequence-Analyzer` on github.com first (leave "Add README" unticked).
+
+## 13. Conclusion
+
+The FASTA Sequence Analyzer shows how a short Python script can replace manual sequence counting.
+It parses real FASTA files, supports many sequences at once, reports length, GC content and base
+composition, prints a clear table, saves a CSV file and handles common errors. For the human
+mitochondrial genome (rCRS, NC_012920.1) it reports 16,569 bp with 44.36 % GC content. The project
+can be extended with reverse complement, protein translation, ORF finding or plots.
